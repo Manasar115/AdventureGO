@@ -22,6 +22,7 @@ import {
   createReview,
   deleteReview,
 } from "./services/review";
+
 import AdminDashboard from "./pages/AdminDashboard";
 
 import "./App.css";
@@ -54,6 +55,7 @@ type Review = {
 /* =========================
    HOME
 ========================= */
+
 function Home() {
   const categories = [
     {
@@ -291,6 +293,7 @@ function Home() {
     </div>
   );
 }
+
 /* =========================
    ACTIVITIES
 ========================= */
@@ -322,9 +325,7 @@ function Activities() {
       <div className="activities-header">
         <div>
           <p className="eyebrow-dark">ADVENTUREGO</p>
-
           <h1>Explore Adventures</h1>
-
           <p>Find your next unforgettable experience.</p>
         </div>
 
@@ -334,23 +335,16 @@ function Activities() {
       </div>
 
       {loading && (
-        <p className="status-message">
-          Loading adventures...
-        </p>
+        <p className="status-message">Loading adventures...</p>
       )}
 
       {error && (
-        <p className="error-message">
-          {error}
-        </p>
+        <p className="error-message">{error}</p>
       )}
 
       <div className="activity-grid">
         {activities.map((activity) => (
-          <div
-            className="activity-card"
-            key={activity.id}
-          >
+          <div className="activity-card" key={activity.id}>
             {activity.imageUrl ? (
               <img
                 src={activity.imageUrl}
@@ -386,19 +380,13 @@ function Activities() {
 
               <div className="activity-info">
                 <span>⏱ {activity.duration}</span>
-
-                <span>
-                  👥 {activity.availableSlots} slots
-                </span>
+                <span>👥 {activity.availableSlots} slots</span>
               </div>
 
               <div className="activity-bottom">
                 <div>
                   <small>Starting from</small>
-
-                  <strong>
-                    ₹{activity.price}
-                  </strong>
+                  <strong>₹{activity.price}</strong>
                 </div>
 
                 <Link
@@ -424,52 +412,25 @@ function ActivityDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [activity, setActivity] =
-    useState<Activity | null>(null);
-
+  const [activity, setActivity] = useState<Activity | null>(null);
   const [loading, setLoading] = useState(true);
+  const [travelDate, setTravelDate] = useState("");
+  const [numberOfPeople, setNumberOfPeople] = useState(1);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [bookingLoading, setBookingLoading] = useState(false);
 
-  const [travelDate, setTravelDate] =
-    useState("");
-
-  const [numberOfPeople, setNumberOfPeople] =
-    useState(1);
-
-  const [error, setError] =
-    useState("");
-
-  const [success, setSuccess] =
-    useState("");
-
-  const [bookingLoading, setBookingLoading] =
-    useState(false);
-
-  /* Reviews */
-
-  const [reviews, setReviews] =
-    useState<Review[]>([]);
-
-  const [reviewsLoading, setReviewsLoading] =
-    useState(true);
-
-  const [reviewRating, setReviewRating] =
-    useState(5);
-
-  const [reviewComment, setReviewComment] =
-    useState("");
-
-  const [reviewLoading, setReviewLoading] =
-    useState(false);
-
-  const [reviewError, setReviewError] =
-    useState("");
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewError, setReviewError] = useState("");
 
   useEffect(() => {
     const fetchActivity = async () => {
       try {
-        const response =
-          await api.get(`/activities/${id}`);
-
+        const response = await api.get(`/activities/${id}`);
         setActivity(response.data.activity);
       } catch (error) {
         console.error(error);
@@ -482,21 +443,14 @@ function ActivityDetails() {
     fetchActivity();
   }, [id]);
 
-  /* Fetch reviews */
-
   useEffect(() => {
     const fetchReviews = async () => {
       if (!id) return;
 
       try {
         setReviewsLoading(true);
-
-        const response =
-          await getActivityReviews(id);
-
-        setReviews(
-          response.reviews || []
-        );
+        const response = await getActivityReviews(id);
+        setReviews(response.reviews || []);
       } catch (error) {
         console.error(error);
       } finally {
@@ -507,14 +461,11 @@ function ActivityDetails() {
     fetchReviews();
   }, [id]);
 
-  /* Booking */
-
   const handleBooking = async () => {
     setError("");
     setSuccess("");
 
-    const token =
-      localStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
     if (!token) {
       navigate("/login");
@@ -522,23 +473,14 @@ function ActivityDetails() {
     }
 
     if (!travelDate) {
-      setError(
-        "Please select a travel date."
-      );
+      setError("Please select a travel date.");
       return;
     }
 
-    if (!activity) {
-      return;
-    }
+    if (!activity) return;
 
-    if (
-      numberOfPeople >
-      activity.availableSlots
-    ) {
-      setError(
-        "Not enough available slots."
-      );
+    if (numberOfPeople > activity.availableSlots) {
+      setError("Not enough available slots.");
       return;
     }
 
@@ -551,34 +493,27 @@ function ActivityDetails() {
         numberOfPeople
       );
 
-      setSuccess(
-        "Booking created successfully!"
-      );
+      setSuccess("Booking created successfully!");
 
       setTimeout(() => {
         navigate("/bookings");
       }, 1000);
     } catch (error: any) {
       setError(
-        error.response?.data?.message ||
-          "Booking failed."
+        error.response?.data?.message || "Booking failed."
       );
     } finally {
       setBookingLoading(false);
     }
   };
 
-  /* Create review */
-
   const handleReviewSubmit = async (
     event: React.FormEvent
   ) => {
     event.preventDefault();
-
     setReviewError("");
 
-    const token =
-      localStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
     if (!token) {
       navigate("/login");
@@ -588,24 +523,20 @@ function ActivityDetails() {
     if (!id) return;
 
     if (!reviewComment.trim()) {
-      setReviewError(
-        "Please write a comment."
-      );
+      setReviewError("Please write a comment.");
       return;
     }
 
     try {
       setReviewLoading(true);
 
-      const response =
-        await createReview(
-          id,
-          reviewRating,
-          reviewComment.trim()
-        );
+      const response = await createReview(
+        id,
+        reviewRating,
+        reviewComment.trim()
+      );
 
-      const newReview =
-        response.review;
+      const newReview = response.review;
 
       setReviews((currentReviews) => [
         newReview,
@@ -626,27 +557,20 @@ function ActivityDetails() {
     }
   };
 
-  /* Delete review */
-
-  const handleDeleteReview = async (
-    reviewId: string
-  ) => {
-    const confirmed =
-      window.confirm(
-        "Are you sure you want to delete this review?"
-      );
+  const handleDeleteReview = async (reviewId: string) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this review?"
+    );
 
     if (!confirmed) return;
 
     try {
       await deleteReview(reviewId);
 
-      setReviews(
-        (currentReviews) =>
-          currentReviews.filter(
-            (review) =>
-              review.id !== reviewId
-          )
+      setReviews((currentReviews) =>
+        currentReviews.filter(
+          (review) => review.id !== reviewId
+        )
       );
     } catch (error: any) {
       console.error(error);
@@ -661,9 +585,7 @@ function ActivityDetails() {
   if (loading) {
     return (
       <div className="page">
-        <p className="status-message">
-          Loading activity...
-        </p>
+        <p className="status-message">Loading activity...</p>
       </div>
     );
   }
@@ -671,27 +593,19 @@ function ActivityDetails() {
   if (!activity) {
     return (
       <div className="page">
-        <p className="error-message">
-          Activity not found.
-        </p>
+        <p className="error-message">Activity not found.</p>
       </div>
     );
   }
 
   const totalPrice =
-    Number(activity.price) *
-    numberOfPeople;
+    Number(activity.price) * numberOfPeople;
 
   return (
     <div className="page">
-      <Link
-        to="/activities"
-        className="back-link"
-      >
+      <Link to="/activities" className="back-link">
         ← Back to Activities
       </Link>
-
-      {/* Activity + Booking */}
 
       <div className="details-layout">
         <div>
@@ -725,66 +639,42 @@ function ActivityDetails() {
             <div className="details-stats">
               <div>
                 <small>Price</small>
-
-                <strong>
-                  ₹{activity.price}
-                </strong>
+                <strong>₹{activity.price}</strong>
               </div>
 
               <div>
                 <small>Duration</small>
-
-                <strong>
-                  {activity.duration}
-                </strong>
+                <strong>{activity.duration}</strong>
               </div>
 
               <div>
                 <small>Age Limit</small>
-
-                <strong>
-                  {activity.ageLimit}+
-                </strong>
+                <strong>{activity.ageLimit}+</strong>
               </div>
 
               <div>
                 <small>Available</small>
-
-                <strong>
-                  {activity.availableSlots}
-                </strong>
+                <strong>{activity.availableSlots}</strong>
               </div>
             </div>
           </div>
         </div>
 
         <div className="booking-card">
-          <h2>
-            Book this adventure
-          </h2>
+          <h2>Book this adventure</h2>
 
-          <label>
-            Travel Date
-          </label>
+          <label>Travel Date</label>
 
           <input
             type="date"
             value={travelDate}
             onChange={(event) =>
-              setTravelDate(
-                event.target.value
-              )
+              setTravelDate(event.target.value)
             }
-            min={
-              new Date()
-                .toISOString()
-                .split("T")[0]
-            }
+            min={new Date().toISOString().split("T")[0]}
           />
 
-          <label>
-            Number of People
-          </label>
+          <label>Number of People</label>
 
           <input
             type="number"
@@ -792,32 +682,21 @@ function ActivityDetails() {
             max={activity.availableSlots}
             value={numberOfPeople}
             onChange={(event) =>
-              setNumberOfPeople(
-                Number(
-                  event.target.value
-                )
-              )
+              setNumberOfPeople(Number(event.target.value))
             }
           />
 
           <div className="booking-total">
             <span>Total</span>
-
-            <strong>
-              ₹{totalPrice}
-            </strong>
+            <strong>₹{totalPrice}</strong>
           </div>
 
           {error && (
-            <p className="form-error">
-              {error}
-            </p>
+            <p className="form-error">{error}</p>
           )}
 
           {success && (
-            <p className="success-message">
-              {success}
-            </p>
+            <p className="success-message">{success}</p>
           )}
 
           <button
@@ -825,90 +704,60 @@ function ActivityDetails() {
             onClick={handleBooking}
             disabled={bookingLoading}
           >
-            {bookingLoading
-              ? "Booking..."
-              : "Book Now"}
+            {bookingLoading ? "Booking..." : "Book Now"}
           </button>
         </div>
       </div>
 
-      {/* =========================
-          REVIEWS
-      ========================= */}
-
       <section className="reviews-section">
         <div className="reviews-heading">
           <div>
-            <p className="eyebrow-dark">
-              COMMUNITY
-            </p>
-
+            <p className="eyebrow-dark">COMMUNITY</p>
             <h2>Reviews</h2>
           </div>
 
           <span className="review-count">
             {reviews.length}{" "}
-            {reviews.length === 1
-              ? "review"
-              : "reviews"}
+            {reviews.length === 1 ? "review" : "reviews"}
           </span>
         </div>
-
-        {/* Review form */}
 
         <div className="review-form-card">
           <h3>Share your experience</h3>
 
-          <form
-            onSubmit={handleReviewSubmit}
-          >
-            <label>
-              Rating
-            </label>
+          <form onSubmit={handleReviewSubmit}>
+            <label>Rating</label>
 
             <div className="rating-selector">
-              {[1, 2, 3, 4, 5].map(
-                (rating) => (
-                  <button
-                    key={rating}
-                    type="button"
-                    className={
-                      rating <=
-                      reviewRating
-                        ? "star active"
-                        : "star"
-                    }
-                    onClick={() =>
-                      setReviewRating(
-                        rating
-                      )
-                    }
-                  >
-                    ★
-                  </button>
-                )
-              )}
+              {[1, 2, 3, 4, 5].map((rating) => (
+                <button
+                  key={rating}
+                  type="button"
+                  className={
+                    rating <= reviewRating
+                      ? "star active"
+                      : "star"
+                  }
+                  onClick={() => setReviewRating(rating)}
+                >
+                  ★
+                </button>
+              ))}
             </div>
 
-            <label>
-              Comment
-            </label>
+            <label>Comment</label>
 
             <textarea
               value={reviewComment}
               onChange={(event) =>
-                setReviewComment(
-                  event.target.value
-                )
+                setReviewComment(event.target.value)
               }
               placeholder="Tell other adventurers about your experience..."
               rows={4}
             />
 
             {reviewError && (
-              <p className="form-error">
-                {reviewError}
-              </p>
+              <p className="form-error">{reviewError}</p>
             )}
 
             <button
@@ -916,51 +765,33 @@ function ActivityDetails() {
               className="review-submit-button"
               disabled={reviewLoading}
             >
-              {reviewLoading
-                ? "Submitting..."
-                : "Submit Review"}
+              {reviewLoading ? "Submitting..." : "Submit Review"}
             </button>
           </form>
         </div>
 
-        {/* Existing reviews */}
-
         <div className="reviews-list">
           {reviewsLoading ? (
-            <p className="status-message">
-              Loading reviews...
-            </p>
+            <p className="status-message">Loading reviews...</p>
           ) : reviews.length === 0 ? (
             <div className="empty-reviews">
-              <h3>
-                No reviews yet
-              </h3>
-
+              <h3>No reviews yet</h3>
               <p>
-                Be the first person to
-                share your experience.
+                Be the first person to share your experience.
               </p>
             </div>
           ) : (
             reviews.map((review) => (
-              <div
-                className="review-card"
-                key={review.id}
-              >
+              <div className="review-card" key={review.id}>
                 <div className="review-card-header">
                   <div>
                     <strong>
-                      {review.user?.name ||
-                        "AdventureGo User"}
+                      {review.user?.name || "AdventureGo User"}
                     </strong>
 
                     <div className="review-stars">
-                      {"★".repeat(
-                        review.rating
-                      )}
-                      {"☆".repeat(
-                        5 - review.rating
-                      )}
+                      {"★".repeat(review.rating)}
+                      {"☆".repeat(5 - review.rating)}
                     </div>
                   </div>
 
@@ -978,9 +809,7 @@ function ActivityDetails() {
                 <button
                   className="delete-review-button"
                   onClick={() =>
-                    handleDeleteReview(
-                      review.id
-                    )
+                    handleDeleteReview(review.id)
                   }
                 >
                   Delete
@@ -1001,17 +830,10 @@ function ActivityDetails() {
 function Login() {
   const navigate = useNavigate();
 
-  const [email, setEmail] =
-    useState("");
-
-  const [password, setPassword] =
-    useState("");
-
-  const [error, setError] =
-    useState("");
-
-  const [loading, setLoading] =
-    useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async (
     event: React.FormEvent
@@ -1022,31 +844,24 @@ function Login() {
     setLoading(true);
 
     try {
-      const response =
-        await api.post("/auth/login", {
-          email,
-          password,
-        });
+      const response = await api.post("/auth/login", {
+        email,
+        password,
+      });
 
-      localStorage.setItem(
-        "token",
-        response.data.token
-      );
+      localStorage.setItem("token", response.data.token);
 
       if (response.data.user) {
         localStorage.setItem(
           "user",
-          JSON.stringify(
-            response.data.user
-          )
+          JSON.stringify(response.data.user)
         );
       }
 
       navigate("/activities");
     } catch (error: any) {
       setError(
-        error.response?.data?.message ||
-          "Login failed"
+        error.response?.data?.message || "Login failed"
       );
     } finally {
       setLoading(false);
@@ -1056,10 +871,7 @@ function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <Link
-          to="/"
-          className="auth-logo"
-        >
+        <Link to="/" className="auth-logo">
           AdventureGo
         </Link>
 
@@ -1076,11 +888,7 @@ function Login() {
             type="email"
             placeholder="you@example.com"
             value={email}
-            onChange={(event) =>
-              setEmail(
-                event.target.value
-              )
-            }
+            onChange={(event) => setEmail(event.target.value)}
             required
           />
 
@@ -1090,18 +898,12 @@ function Login() {
             type="password"
             placeholder="Enter your password"
             value={password}
-            onChange={(event) =>
-              setPassword(
-                event.target.value
-              )
-            }
+            onChange={(event) => setPassword(event.target.value)}
             required
           />
 
           {error && (
-            <p className="form-error">
-              {error}
-            </p>
+            <p className="form-error">{error}</p>
           )}
 
           <button
@@ -1109,18 +911,13 @@ function Login() {
             className="auth-button"
             disabled={loading}
           >
-            {loading
-              ? "Logging in..."
-              : "Login"}
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
         <p className="auth-footer">
           Don't have an account?{" "}
-
-          <Link to="/register">
-            Create one
-          </Link>
+          <Link to="/register">Create one</Link>
         </p>
       </div>
     </div>
@@ -1134,20 +931,11 @@ function Login() {
 function Register() {
   const navigate = useNavigate();
 
-  const [name, setName] =
-    useState("");
-
-  const [email, setEmail] =
-    useState("");
-
-  const [password, setPassword] =
-    useState("");
-
-  const [error, setError] =
-    useState("");
-
-  const [loading, setLoading] =
-    useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleRegister = async (
     event: React.FormEvent
@@ -1178,10 +966,7 @@ function Register() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <Link
-          to="/"
-          className="auth-logo"
-        >
+        <Link to="/" className="auth-logo">
           AdventureGo
         </Link>
 
@@ -1198,11 +983,7 @@ function Register() {
             type="text"
             placeholder="Your name"
             value={name}
-            onChange={(event) =>
-              setName(
-                event.target.value
-              )
-            }
+            onChange={(event) => setName(event.target.value)}
             required
           />
 
@@ -1212,11 +993,7 @@ function Register() {
             type="email"
             placeholder="you@example.com"
             value={email}
-            onChange={(event) =>
-              setEmail(
-                event.target.value
-              )
-            }
+            onChange={(event) => setEmail(event.target.value)}
             required
           />
 
@@ -1226,18 +1003,12 @@ function Register() {
             type="password"
             placeholder="Create a password"
             value={password}
-            onChange={(event) =>
-              setPassword(
-                event.target.value
-              )
-            }
+            onChange={(event) => setPassword(event.target.value)}
             required
           />
 
           {error && (
-            <p className="form-error">
-              {error}
-            </p>
+            <p className="form-error">{error}</p>
           )}
 
           <button
@@ -1245,18 +1016,13 @@ function Register() {
             className="auth-button"
             disabled={loading}
           >
-            {loading
-              ? "Creating..."
-              : "Create Account"}
+            {loading ? "Creating..." : "Create Account"}
           </button>
         </form>
 
         <p className="auth-footer">
           Already have an account?{" "}
-
-          <Link to="/login">
-            Login
-          </Link>
+          <Link to="/login">Login</Link>
         </p>
       </div>
     </div>
@@ -1270,14 +1036,9 @@ function Register() {
 function Bookings() {
   const navigate = useNavigate();
 
-  const [bookings, setBookings] =
-    useState<any[]>([]);
-
-  const [loading, setLoading] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
+  const [bookings, setBookings] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [cancellingId, setCancellingId] =
     useState<string | null>(null);
@@ -1285,10 +1046,11 @@ function Bookings() {
   const [paymentLoadingId, setPaymentLoadingId] =
     useState<string | null>(null);
 
+  /* UPDATED: Fetch bookings */
+
   useEffect(() => {
     const fetchBookings = async () => {
-      const token =
-        localStorage.getItem("token");
+      const token = localStorage.getItem("token");
 
       if (!token) {
         navigate("/login");
@@ -1296,23 +1058,30 @@ function Bookings() {
       }
 
       try {
-        const response =
-          await api.get("/bookings", {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          });
+        setLoading(true);
+        setError("");
 
+        const response = await api.get("/bookings", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        // Java backend returns a direct array of bookings.
         setBookings(
-          response.data.bookings
+          Array.isArray(response.data)
+            ? response.data
+            : response.data.bookings || []
         );
       } catch (error: any) {
-        console.error(error);
+        console.error("Booking fetch error:", error);
 
         setError(
           error.response?.data?.message ||
             "Unable to load bookings."
         );
+
+        setBookings([]);
       } finally {
         setLoading(false);
       }
@@ -1321,116 +1090,100 @@ function Bookings() {
     fetchBookings();
   }, [navigate]);
 
+  /* Cancel booking */
 
-const handleCancel = async (bookingId: string) => {
-  const confirmed = window.confirm(
-    "Are you sure you want to cancel this booking?"
-  );
-
-  if (!confirmed) return;
-
-  try {
-    setCancellingId(bookingId);
-    setError("");
-
-    const token = localStorage.getItem("token");
-
-    const response = await api.delete(
-      `/bookings/${bookingId}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
+  const handleCancel = async (bookingId: string) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to cancel this booking?"
     );
 
-    // Show the cancellation/refund message from the backend.
-    window.alert(
-      response.data?.refundMessage ||
-      "Your booking has been cancelled successfully."
-    );
+    if (!confirmed) return;
 
-    // Update the booking status and payment in the UI.
-    setBookings((currentBookings) =>
-      currentBookings.map((booking) =>
-        booking.id === bookingId
-          ? {
-              ...booking,
-              status: "CANCELLED",
-              payment: booking.payment
-                ? {
-                    ...booking.payment,
-                    paymentStatus:
-                      booking.payment.paymentStatus === "PAID"
-                        ? "REFUNDED"
-                        : booking.payment.paymentStatus,
-                  }
-                : null,
-            }
-          : booking
-      )
-    );
-  } catch (error: any) {
-    console.error(error);
-
-    setError(
-      error.response?.data?.message ||
-        "Unable to cancel booking."
-    );
-  } finally {
-    setCancellingId(null);
-  }
-};
-
-
-  const handlePayment = async (
-    booking: any
-  ) => {
     try {
-      setPaymentLoadingId(booking.id);
+      setCancellingId(bookingId);
       setError("");
 
-      let payment =
-        booking.payment;
+      const token = localStorage.getItem("token");
 
-      if (!payment) {
-        const response =
-          await createPayment(
-            booking.id
-          );
-
-        payment =
-          response.payment;
-      }
-
-      await updatePaymentStatus(
-        payment.id,
-        "PAID"
+      const response = await api.delete(
+        `/bookings/${bookingId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
 
-      setBookings(
-        (currentBookings) =>
-          currentBookings.map(
-            (currentBooking) =>
-              currentBooking.id ===
-              booking.id
-                ? {
-                    ...currentBooking,
-                    payment: {
-                      ...payment,
+      window.alert(
+        response.data?.refundMessage ||
+          "Your booking has been cancelled successfully."
+      );
+
+      setBookings((currentBookings) =>
+        currentBookings.map((booking) =>
+          booking.id === bookingId
+            ? {
+                ...booking,
+                status: "CANCELLED",
+                payment: booking.payment
+                  ? {
+                      ...booking.payment,
                       paymentStatus:
-                        "PAID",
-                    },
-                  }
-                : currentBooking
-          )
+                        booking.payment.paymentStatus === "PAID"
+                          ? "REFUNDED"
+                          : booking.payment.paymentStatus,
+                    }
+                  : null,
+              }
+            : booking
+        )
       );
     } catch (error: any) {
       console.error(error);
 
       setError(
         error.response?.data?.message ||
-          "Payment failed."
+          "Unable to cancel booking."
+      );
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
+  /* Payment */
+
+  const handlePayment = async (booking: any) => {
+    try {
+      setPaymentLoadingId(booking.id);
+      setError("");
+
+      let payment = booking.payment;
+
+      if (!payment) {
+        const response = await createPayment(booking.id);
+        payment = response.payment;
+      }
+
+      await updatePaymentStatus(payment.id, "PAID");
+
+      setBookings((currentBookings) =>
+        currentBookings.map((currentBooking) =>
+          currentBooking.id === booking.id
+            ? {
+                ...currentBooking,
+                payment: {
+                  ...payment,
+                  paymentStatus: "PAID",
+                },
+              }
+            : currentBooking
+        )
+      );
+    } catch (error: any) {
+      console.error(error);
+
+      setError(
+        error.response?.data?.message || "Payment failed."
       );
     } finally {
       setPaymentLoadingId(null);
@@ -1441,10 +1194,7 @@ const handleCancel = async (bookingId: string) => {
     return (
       <div className="page">
         <h1>My Bookings</h1>
-
-        <p>
-          Loading your bookings...
-        </p>
+        <p>Loading your bookings...</p>
       </div>
     );
   }
@@ -1454,9 +1204,7 @@ const handleCancel = async (bookingId: string) => {
       <h1>My Bookings</h1>
 
       {error && (
-        <p className="error-message">
-          {error}
-        </p>
+        <p className="error-message">{error}</p>
       )}
 
       {bookings.length === 0 ? (
@@ -1464,8 +1212,7 @@ const handleCancel = async (bookingId: string) => {
           <h2>No bookings yet</h2>
 
           <p>
-            Explore an adventure and
-            make your first booking.
+            Explore an adventure and make your first booking.
           </p>
 
           <Link
@@ -1477,127 +1224,86 @@ const handleCancel = async (bookingId: string) => {
         </div>
       ) : (
         <div className="bookings-list">
-          {bookings.map(
-            (booking) => (
-              <div
-                className="booking-card"
-                key={booking.id}
-              >
-                <div className="booking-header">
-                  <div>
-                    <h2>
-                      {booking.activity?.name}
-                    </h2>
+          {bookings.map((booking) => (
+            <div
+              className="booking-card"
+              key={booking.id}
+            >
+              <div className="booking-header">
+                <div>
+                  <h2>{booking.activity?.name}</h2>
+                  <p>{booking.activity?.location}</p>
+                </div>
 
-                    <p>
-                      {booking.activity?.location}
-                    </p>
-                  </div>
+                <span
+                  className={`booking-status ${booking.status.toLowerCase()}`}
+                >
+                  {booking.status}
+                </span>
+              </div>
 
-                  <span
-                    className={`booking-status ${booking.status.toLowerCase()}`}
-                  >
-                    {booking.status}
+              <div className="booking-details">
+                <div>
+                  <strong>Travel Date</strong>
+                  <span>
+                    {new Date(
+                      booking.travelDate
+                    ).toLocaleDateString()}
                   </span>
                 </div>
 
-                <div className="booking-details">
-                  <div>
-                    <strong>
-                      Travel Date
-                    </strong>
-
-                    <span>
-                      {new Date(
-                        booking.travelDate
-                      ).toLocaleDateString()}
-                    </span>
-                  </div>
-
-                  <div>
-                    <strong>People</strong>
-
-                    <span>
-                      {booking.numberOfPeople}
-                    </span>
-                  </div>
-
-                  <div>
-                    <strong>Total</strong>
-
-                    <span>
-                      ₹{booking.totalAmount}
-                    </span>
-                  </div>
-
-                  <div>
-                    <strong>Payment</strong>
-
-                    <span>
-                      {booking.payment
-                        ?.paymentStatus ||
-                        "PENDING"}
-                    </span>
-                  </div>
+                <div>
+                  <strong>People</strong>
+                  <span>{booking.numberOfPeople}</span>
                 </div>
 
-                <div className="booking-actions">
-                  {booking.status !==
-                    "CANCELLED" &&
-                    booking.payment
-                      ?.paymentStatus !==
-                      "PAID" && (
-                      <button
-                        className="pay-button"
-                        onClick={() =>
-                          handlePayment(
-                            booking
-                          )
-                        }
-                        disabled={
-                          paymentLoadingId ===
-                          booking.id
-                        }
-                      >
-                        {paymentLoadingId ===
-                        booking.id
-                          ? "Processing..."
-                          : "Pay Now"}
-                      </button>
-                    )}
+                <div>
+                  <strong>Total</strong>
+                  <span>₹{booking.totalAmount}</span>
+                </div>
 
-                  {booking.payment
-                    ?.paymentStatus ===
-                    "PAID" && (
-                    <span className="payment-success">
-                      ✓ Payment Successful
-                    </span>
-                  )}
-
-                  {booking.status !==
-                    "CANCELLED" && (
-                    <button
-                      className="cancel-button"
-                      onClick={() =>
-                        handleCancel(
-                          booking.id
-                        )
-                      }
-                      disabled={
-                        cancellingId ===
-                        booking.id
-                      }
-                    >
-                      {cancellingId ===
-                      booking.id
-                        ? "Cancelling..."
-                        : "Cancel Booking"}
-                    </button>
-                  )}
+                <div>
+                  <strong>Payment</strong>
+                  <span>
+                    {booking.payment?.paymentStatus || "PENDING"}
+                  </span>
                 </div>
               </div>
-            )
-          )}
+
+              <div className="booking-actions">
+                {booking.status !== "CANCELLED" &&
+                  booking.payment?.paymentStatus !== "PAID" && (
+                    <button
+                      className="pay-button"
+                      onClick={() => handlePayment(booking)}
+                      disabled={paymentLoadingId === booking.id}
+                    >
+                      {paymentLoadingId === booking.id
+                        ? "Processing..."
+                        : "Pay Now"}
+                    </button>
+                  )}
+
+                {booking.payment?.paymentStatus === "PAID" && (
+                  <span className="payment-success">
+                    ✓ Payment Successful
+                  </span>
+                )}
+
+                {booking.status !== "CANCELLED" && (
+                  <button
+                    className="cancel-button"
+                    onClick={() => handleCancel(booking.id)}
+                    disabled={cancellingId === booking.id}
+                  >
+                    {cancellingId === booking.id
+                      ? "Cancelling..."
+                      : "Cancel Booking"}
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -1612,10 +1318,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route
-          path="/"
-          element={<Home />}
-        />
+        <Route path="/" element={<Home />} />
 
         <Route
           path="/activities"
@@ -1631,9 +1334,10 @@ function App() {
           path="/bookings"
           element={<Bookings />}
         />
-	  <Route
-  	    path="/admin"
- 	    element={<AdminDashboard />}
+
+        <Route
+          path="/admin"
+          element={<AdminDashboard />}
         />
 
         <Route
